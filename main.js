@@ -66,6 +66,35 @@
     }, 2600);
   }
 
+  // hero slider: crossfade + slow zoom, advances when the active progress bar finishes (so pausing the CSS animation pauses the slider)
+  var hero = document.querySelector('.hero[aria-roledescription="carousel"]');
+  if (hero) {
+    var slides = $('.slide', hero), bars = $('.bar', hero), cur = 0;
+    var go = function(n){
+      cur = (n + slides.length) % slides.length;
+      slides.forEach(function(s, i){ s.classList.toggle('on', i === cur); });
+      bars.forEach(function(b, i){
+        b.classList.remove('on'); void b.offsetWidth;          // restart the fill animation
+        b.classList.toggle('done', i < cur);
+        b.classList.toggle('on', i === cur);
+      });
+    };
+    bars.forEach(function(b, i){
+      b.addEventListener('click', function(){ go(i); });
+      b.querySelector('i').addEventListener('animationend', function(){ if (i === cur) go(cur + 1); });
+    });
+    $('.arrows button', hero).forEach(function(b){ b.addEventListener('click', function(){ go(cur + (+b.dataset.dir)); }); });
+    hero.addEventListener('mouseenter', function(){ hero.classList.add('paused'); });
+    hero.addEventListener('mouseleave', function(){ hero.classList.remove('paused'); });
+    var x0 = null;
+    hero.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+    hero.addEventListener('touchend', function(e){
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
+    });
+  }
+
   // cursor spotlight on tiles
   $('.tile').forEach(function(t){
     t.addEventListener('pointermove', function(e){
