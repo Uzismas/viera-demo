@@ -139,7 +139,7 @@
     var left = DEADLINE - Date.now();
     if (left <= 0) {
       bar.classList.add('expired');
-      ex.textContent = 'เว็บไซต์นี้หมดอายุแล้ว · โปรดติดต่อผู้ดูแล';
+      ex.innerHTML = 'เว็บไซต์นี้หมดอายุแล้ว · <a class="demo-contact" href="https://uzismas-portfolio.vercel.app/#contact">โปรดติดต่อผู้ดูแล</a>';
       var pt = document.querySelector('[data-pop-time]');
       if (pt) pt.textContent = 'เว็บไซต์นี้หมดอายุแล้ว';
       lockSite();
@@ -177,7 +177,8 @@
   pop.innerHTML = '<div class="demo-pop-box"><h2 id="demo-pop-title">เว็บไซต์ตัวอย่าง (Demo)</h2>' +
     '<p>นี่เป็นเพียงเว็บไซต์ตัวอย่างเท่านั้น หากสนใจใช้งานจริง โปรดติดต่อผู้ดูแลหรือผู้จัดทำระบบ</p>' +
     '<p class="demo-pop-time" data-pop-time></p>' +
-    '<button class="btn btn-dark" type="button">ปิด</button></div>';
+    '<div class="demo-pop-btns"><a class="btn btn-dark" href="https://uzismas-portfolio.vercel.app/#contact">ติดต่อผู้จัดทำเว็บไซต์</a>' +
+    '<button class="btn btn-outline" type="button">ปิด</button></div></div>';
   document.body.appendChild(pop);
   var popBtn = pop.querySelector('button'), POP_MS = 30000, popTimer;
   function popSchedule(){
