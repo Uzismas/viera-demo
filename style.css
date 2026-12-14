@@ -314,3 +314,6 @@ dialog.lightbox button{width:48px;height:48px;border-radius:50%;border:1px solid
   .btn-dark::after{display:none}
   .drawer{transition:none}
 }
+
+.demo-lock{z-index:300;background:rgba(30,28,26,.82)}
+.demo-lock .btn{display:inline-flex}

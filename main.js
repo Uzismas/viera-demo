@@ -142,6 +142,7 @@
       ex.textContent = 'เว็บไซต์นี้หมดอายุแล้ว · โปรดติดต่อผู้ดูแล';
       var pt = document.querySelector('[data-pop-time]');
       if (pt) pt.textContent = 'เว็บไซต์นี้หมดอายุแล้ว';
+      lockSite();
       return;
     }
     var s = Math.floor(left / 1000);
@@ -185,7 +186,7 @@
     clearTimeout(popTimer);
     popTimer = setTimeout(popShow, Math.max(due - Date.now(), 0));
   }
-  function popShow(){ pop.hidden = false; popBtn.focus(); }
+  function popShow(){ if (document.querySelector(".demo-lock")) return; pop.hidden = false; popBtn.focus(); }
   function popClose(){
     pop.hidden = true;
     sessionStorage.setItem('vieraPopDue', Date.now() + POP_MS);
@@ -194,4 +195,22 @@
   popBtn.addEventListener('click', popClose);
   addEventListener('keydown', function(e){ if (e.key === 'Escape' && !pop.hidden) popClose(); });
   popSchedule();
+
+  // expired: lock the whole site behind a screen that cannot be closed, pointing to the maker's portfolio
+  function lockSite(){
+    if (document.querySelector(".demo-lock")) return;
+    if (pop) pop.hidden = true;
+    clearTimeout(popTimer);
+    var lk = document.createElement('div');
+    lk.className = 'demo-pop demo-lock';
+    lk.setAttribute('role', 'alertdialog'); lk.setAttribute('aria-modal', 'true'); lk.setAttribute('aria-labelledby', 'demo-lock-title');
+    lk.innerHTML = '<div class="demo-pop-box"><h2 id="demo-lock-title">เว็บไซต์นี้หมดอายุแล้ว</h2>' +
+      '<p>โปรดติดต่อผู้ดูแลระบบหรือผู้จัดทำระบบ</p>' +
+      '<a class="btn btn-dark" href="https://uzismas-portfolio.vercel.app/#contact">ติดต่อผู้ดูแลระบบ</a></div>';
+    Array.prototype.forEach.call(document.body.children, function(el){ el.inert = true; });
+    document.body.appendChild(lk);
+    document.documentElement.style.overflow = 'hidden';
+    lk.querySelector('a').focus();
+  }
+  if (/[?&]expired/.test(location.search)) lockSite();   // preview the locked screen
 })();
